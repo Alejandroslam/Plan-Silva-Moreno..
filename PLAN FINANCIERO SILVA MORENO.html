@@ -1,0 +1,561 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Plan Financiero Personal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #e2e8f0; /* Light blue-gray background */
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 2.5rem; /* 40px */
+            border-radius: 1.5rem; /* More rounded */
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15); /* Stronger shadow */
+            max-width: 1100px; /* Wider for better layout and content */
+            width: 100%;
+            display: grid;
+            gap: 2.5rem; /* 40px */
+            grid-template-columns: 1fr; /* Default to single column for mobile */
+        }
+        @media (min-width: 768px) {
+            .container {
+                grid-template-columns: 1.2fr 1.8fr; /* Inputs on left, results on right */
+            }
+        }
+        .input-group, .results-panel {
+            padding: 1.5rem;
+            border-radius: 1rem; /* More rounded */
+            background-color: #f8fafc; /* Lighter background for sections */
+            border: 1px solid #cbd5e1; /* Subtle border */
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.04); /* Inner shadow */
+        }
+        .input-group label {
+            font-weight: 500;
+            color: #475569; /* Darker gray for labels */
+            margin-bottom: 0.5rem;
+            display: block;
+            font-size: 0.95rem;
+        }
+        .input-group input[type="number"], .input-group input[type="text"] {
+            border: 1px solid #94a3b8; /* Slightly darker border */
+            padding: 0.85rem; /* Slightly more padding */
+            border-radius: 0.6rem; /* More rounded inputs */
+            width: 100%;
+            font-size: 1rem;
+            color: #1e293b; /* Darker text */
+            background-color: #ffffff;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); /* Smooth transition */
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.06);
+        }
+        .input-group input[type="number"]:focus, .input-group input[type="text"]:focus {
+            outline: none;
+            border-color: #7c3aed; /* Purple on focus */
+            box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.25); /* Glow effect */
+        }
+        button {
+            background-color: #7c3aed; /* Deeper purple */
+            color: white;
+            padding: 1.1rem 1.8rem; /* More padding */
+            border-radius: 0.85rem; /* More rounded */
+            font-weight: 700; /* Bolder text */
+            cursor: pointer;
+            transition: background-color 0.2s ease-in-out, transform 0.1s ease-in-out;
+            width: 100%;
+            margin-top: 2rem; /* More space above button */
+            box-shadow: 0 6px 12px rgba(124, 58, 237, 0.3); /* Colorful shadow */
+            letter-spacing: 0.05em; /* Slight letter spacing */
+            text-transform: uppercase; /* Uppercase text */
+        }
+        button:hover {
+            background-color: #6d28d9; /* Darker purple on hover */
+            transform: translateY(-3px); /* More pronounced lift */
+        }
+        button:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 5px rgba(124, 58, 237, 0.2); /* Subtle press effect */
+        }
+        .main-title {
+            font-size: 2.25rem; /* Larger title */
+            font-weight: 800; /* Extra bold */
+            color: #1a202c;
+            text-align: center;
+            margin-bottom: 2rem;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.05);
+        }
+        .section-title {
+            font-size: 1.75rem; /* Larger section titles */
+            font-weight: 700;
+            color: #334155; /* Darker gray */
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 0.75rem;
+            text-align: left;
+        }
+        .subsection-title {
+            font-size: 1.25rem; /* Standard subsection title */
+            font-weight: 600;
+            color: #334155;
+            margin-top: 1.5rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.25rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .results-panel .subsection-title {
+            color: #4c51bf; /* Blue for result titles */
+        }
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0; /* More padding */
+            border-bottom: 1px dashed #dbeafe; /* Lighter dashed line */
+            font-size: 1rem;
+        }
+        .result-item:last-child {
+            border-bottom: none;
+        }
+        .result-label {
+            color: #475569;
+            font-weight: 500;
+        }
+        .result-value {
+            font-weight: 700; /* Bolder values */
+            color: #1e293b;
+            text-align: right;
+            flex-shrink: 0; /* Prevent shrinking */
+        }
+        .result-highlight {
+            color: #7c3aed; /* Purple highlight for key numbers */
+            font-size: 1.15rem;
+        }
+        .alert-message {
+            background-color: #fef2f2;
+            color: #dc2626; /* Darker red */
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-top: 1rem;
+            border: 1px solid #ef4444;
+            font-size: 0.9rem;
+        }
+        .info-message {
+            background-color: #e0f2fe; /* Light blue info */
+            color: #1d4ed8; /* Darker blue text */
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            margin-top: 0.75rem;
+            font-size: 0.85rem;
+            border: 1px solid #93c5fd;
+        }
+        .phase-description {
+            margin-bottom: 1.25rem;
+            color: #475569;
+            line-height: 1.5;
+            font-size: 0.95rem;
+        }
+        .note-block {
+            background-color: #fffbeb; /* Light yellow for notes */
+            border-left: 4px solid #f59e0b; /* Orange border */
+            padding: 1rem;
+            margin-top: 1.5rem;
+            border-radius: 0.5rem;
+            color: #78350f;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Columna de Entradas de Datos -->
+        <div class="inputs-column">
+            <h1 class="main-title">Tu Hoja de Ruta Financiera</h1>
+
+            <div class="input-group mb-6">
+                <h2 class="subsection-title">Tus Ingresos</h2>
+                <div class="mb-4">
+                    <label for="myIncome">Tu Ingreso Mensual (COP):</label>
+                    <input type="number" id="myIncome" value="1000000" placeholder="Ej: 1.000.000">
+                </div>
+                <div class="mb-4">
+                    <label for="gfIncome">Ingreso Mensual de tu Novia (COP):</label>
+                    <input type="number" id="gfIncome" value="480000" placeholder="Ej: 480.000">
+                </div>
+                <div class="mb-4">
+                    <label for="extraIncome">Ingresos Extra ("Cositas que hago" - COP/Mes):</label>
+                    <input type="number" id="extraIncome" value="0" placeholder="Ej: 200.000">
+                    <p class="info-message">Anota aquí un promedio de lo que ganas extra al mes. ¡Esto acelerará tus metas!</p>
+                </div>
+                <div class="mb-4">
+                    <label for="currentSavings">Tus Ahorros Actuales (COP):</label>
+                    <input type="number" id="currentSavings" value="0" placeholder="Ej: 500.000">
+                    <p class="info-message">Este dinero se usará para cubrir las metas de la Fase 1 lo más rápido posible.</p>
+                </div>
+            </div>
+
+            <div class="input-group mb-6">
+                <h2 class="subsection-title">Tus Metas y Gastos Clave</h2>
+                <div class="mb-4">
+                    <label for="usdToCopRate">Tasa de Cambio USD a COP (actual):</label>
+                    <input type="number" id="usdToCopRate" value="4000" placeholder="Ej: 4.000">
+                </div>
+                <div class="mb-4">
+                    <label for="gfMotoUSD">Precio Moto de tu Novia (USD):</label>
+                    <input type="number" id="gfMotoUSD" value="1000" placeholder="Ej: 1.000">
+                </div>
+                <div class="mb-4">
+                    <label for="myDebt">Tu Deuda Personal (COP):</label>
+                    <input type="number" id="myDebt" value="1382000" placeholder="Ej: 1.382.000">
+                </div>
+                <div class="mb-4">
+                    <label for="terrenoPriceUSD">Precio Terreno (USD):</label>
+                    <input type="number" id="terrenoPriceUSD" value="1500" placeholder="Ej: 1.500">
+                </div>
+                <div class="mb-4">
+                    <label for="essentialCarRepairs">Costo Arreglos Esenciales Carro (Estimado COP):</label>
+                    <input type="number" id="essentialCarRepairs" value="800000" placeholder="Ej: 800.000">
+                    <p class="info-message">Solo lo esencial (freno de mano, correa, amortiguadores). El carro es tu flete para la construcción.</p>
+                </div>
+                <div class="mb-4">
+                    <label for="monthlyDedicatedToPhase1">¿Cuánto puedes destinar MENSUMALMENTE para la FASE 1? (COP):</label>
+                    <input type="number" id="monthlyDedicatedToPhase1" value="500000" min="1" placeholder="Ej: 500.000">
+                    <p class="info-message">Este es el monto de tus ingresos que vas a dedicar SÓLO a la moto de tu novia y tu deuda, después de gastos básicos esenciales como gasolina.</p>
+                </div>
+                <div class="mb-4">
+                    <label for="userDefinedMonthsPhase1">¿En cuántos meses quieres cubrir la FASE 1? (Opcional):</label>
+                    <input type="number" id="userDefinedMonthsPhase1" value="" min="1" max="24" placeholder="Ej: 3 (dejar vacío para calcular automático)">
+                    <p class="info-message">Si defines esto, el monto mensual a destinar a la Fase 1 se ajustará automáticamente.</p>
+                </div>
+            </div>
+
+            <div class="input-group mb-6">
+                <h2 class="subsection-title">Tus Gastos Básicos Mensuales</h2>
+                <div class="mb-4">
+                    <label for="monthlyRentCost">Costo Mensual de Alquiler (COP):</label>
+                    <input type="number" id="monthlyRentCost" value="600000" placeholder="Ej: 600.000">
+                </div>
+                <div class="mb-4">
+                    <label for="monthlyFoodCost">Costo Mensual de Comida/Mercado (COP):</label>
+                    <input type="number" id="monthlyFoodCost" value="400000" placeholder="Ej: 400.000">
+                </div>
+                <div class="mb-4">
+                    <label for="monthlyInternetCost">Costo Mensual de Internet (COP):</label>
+                    <input type="number" id="monthlyInternetCost" value="80000" placeholder="Ej: 80.000">
+                </div>
+                <div class="mb-4">
+                    <label for="monthlyCredisamCost">Costo Mensual Credisam (COP):</label>
+                    <input type="number" id="monthlyCredisamCost" value="150000" placeholder="Ej: 150.000">
+                </div>
+                <div class="mb-4">
+                    <label for="weeklyGasCost">Gasto Semanal Gasolina Moto (COP):</label>
+                    <input type="number" id="weeklyGasCost" value="30000" placeholder="Ej: 30.000">
+                    <p class="info-message">Considera el uso de tu moto HORSE. No se vende, es tu transporte.</p>
+                </div>
+            </div>
+
+            <div class="input-group mb-6">
+                <h2 class="subsection-title">Capital para Emprendimientos</h2>
+                <div class="mb-4">
+                    <label for="gfBizCapital">Capital Novia (Negocio) (COP):</label>
+                    <input type="number" id="gfBizCapital" value="500000" placeholder="Ej: 500.000">
+                </div>
+                <div class="mb-4">
+                    <label for="myInitialBizCapital">Tu Capital Inicial (Negocio) (COP):</label>
+                    <input type="number" id="myInitialBizCapital" value="500000" placeholder="Ej: 500.000">
+                </div>
+                <div class="mb-4">
+                    <label for="myShoeBizCapital">Tu Capital Negocio Zapatos (COP):</label>
+                    <input type="number" id="myShoeBizCapital" value="1500000" placeholder="Ej: 1.500.000">
+                </div>
+                <div class="mb-4">
+                    <label for="monthlyBizSavingTarget">Meta de Ahorro Mensual para Emprendimientos (COP):</label>
+                    <input type="number" id="monthlyBizSavingTarget" value="250000" placeholder="Ej: 250.000">
+                    <p class="info-message">Cuánto planeas ahorrar cada mes para tus negocios, una vez que el terreno esté en curso.</p>
+                </div>
+            </div>
+
+            <button id="calculateBtn">¡Calcula Mi Plan Financiero!</button>
+        </div>
+
+        <!-- Columna de Resultados -->
+        <div class="results-column">
+            <h1 class="section-title">Tu Estrategia Financiera Clara</h1>
+            <div id="resultsOutput" class="results-panel">
+                <p class="text-gray-600 text-center">Ingresa tus datos a la izquierda y haz clic en el botón para ver tu hoja de ruta detallada.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('calculateBtn').addEventListener('click', calculatePlan);
+
+        // Function to format numbers as Colombian Pesos
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('es-CO', {
+                style: 'currency',
+                currency: 'COP',
+                minimumFractionDigits: 0
+            }).format(amount);
+        }
+
+        function calculatePlan() {
+            // 1. Get input values
+            const myMonthlyIncome = parseFloat(document.getElementById('myIncome').value);
+            const gfMonthlyIncome = parseFloat(document.getElementById('gfIncome').value);
+            const extraIncome = parseFloat(document.getElementById('extraIncome').value || 0);
+            const currentSavings = parseFloat(document.getElementById('currentSavings').value || 0);
+            const usdToCopRate = parseFloat(document.getElementById('usdToCopRate').value);
+            const gfMotoUSD = parseFloat(document.getElementById('gfMotoUSD').value);
+            const myDebt = parseFloat(document.getElementById('myDebt').value);
+            const weeklyGasCost = parseFloat(document.getElementById('weeklyGasCost').value);
+            const terrenoPriceUSD = parseFloat(document.getElementById('terrenoPriceUSD').value);
+            const essentialCarRepairs = parseFloat(document.getElementById('essentialCarRepairs').value || 0);
+            let monthlyDedicatedToPhase1 = parseFloat(document.getElementById('monthlyDedicatedToPhase1').value); // Can be modified by userDefinedMonthsPhase1
+            const userDefinedMonthsPhase1 = parseFloat(document.getElementById('userDefinedMonthsPhase1').value);
+            const monthlyRentCost = parseFloat(document.getElementById('monthlyRentCost').value || 0);
+            const monthlyFoodCost = parseFloat(document.getElementById('monthlyFoodCost').value || 0);
+            const monthlyInternetCost = parseFloat(document.getElementById('monthlyInternetCost').value || 0); // New input
+            const monthlyCredisamCost = parseFloat(document.getElementById('monthlyCredisamCost').value || 0); // New input
+            const gfBizCapital = parseFloat(document.getElementById('gfBizCapital').value);
+            const myInitialBizCapital = parseFloat(document.getElementById('myInitialBizCapital').value);
+            const myShoeBizCapital = parseFloat(document.getElementById('myShoeBizCapital').value);
+            const monthlyBizSavingTarget = parseFloat(document.getElementById('monthlyBizSavingTarget').value);
+
+            // Basic input validation
+            if (isNaN(myMonthlyIncome) || isNaN(gfMonthlyIncome) || isNaN(extraIncome) || isNaN(currentSavings) || isNaN(usdToCopRate) || isNaN(gfMotoUSD) || isNaN(myDebt) || isNaN(weeklyGasCost) || isNaN(terrenoPriceUSD) || isNaN(essentialCarRepairs) || isNaN(monthlyDedicatedToPhase1) || monthlyDedicatedToPhase1 <= 0 || isNaN(monthlyRentCost) || isNaN(monthlyFoodCost) || isNaN(monthlyInternetCost) || isNaN(monthlyCredisamCost) || isNaN(gfBizCapital) || isNaN(myInitialBizCapital) || isNaN(myShoeBizCapital) || isNaN(monthlyBizSavingTarget) || monthlyBizSavingTarget <= 0) {
+                document.getElementById('resultsOutput').innerHTML = '<p class="alert-message">¡Error! Por favor, revisa todos los campos numéricos y asegúrate de que sean valores válidos y positivos donde corresponda.</p>';
+                return;
+            }
+
+            // 2. Main Calculations
+            const totalMonthlyIncome = myMonthlyIncome + gfMonthlyIncome;
+            const totalMonthlyIncomeWithExtra = totalMonthlyIncome + extraIncome;
+            const gfMotoCOP = gfMotoUSD * usdToCopRate;
+            const terrenoPriceCOP = terrenoPriceUSD * usdToCopRate;
+            const monthlyGasCost = weeklyGasCost * 4; // Assuming 4 weeks per month for simplicity
+
+            // --- FASE 1: Prioridades Iniciales ---
+            const totalPhase1Cost = gfMotoCOP + myDebt + essentialCarRepairs;
+            let remainingPhase1CostAfterSavings = totalPhase1Cost - currentSavings;
+            if (remainingPhase1CostAfterSavings < 0) remainingPhase1CostAfterSavings = 0; // Ensure it's not negative
+
+            let actualMonthsPhase1 = 0;
+            let calculatedMonthlyContributionForPhase1 = monthlyDedicatedToPhase1;
+
+            if (!isNaN(userDefinedMonthsPhase1) && userDefinedMonthsPhase1 > 0) {
+                // If user defines months, calculate required monthly contribution
+                calculatedMonthlyContributionForPhase1 = remainingPhase1CostAfterSavings / userDefinedMonthsPhase1;
+                actualMonthsPhase1 = userDefinedMonthsPhase1;
+                // Update the monthly dedicated input field to show the calculated value
+                document.getElementById('monthlyDedicatedToPhase1').value = calculatedMonthlyContributionForPhase1.toFixed(0);
+            } else {
+                // If user doesn't define months, calculate months based on provided monthly contribution
+                if (monthlyDedicatedToPhase1 > 0) {
+                    actualMonthsPhase1 = remainingPhase1CostAfterSavings / monthlyDedicatedToPhase1;
+                } else {
+                    actualMonthsPhase1 = Infinity; // Cannot clear if no monthly contribution
+                }
+            }
+            
+            const percentageForPhase1 = (calculatedMonthlyContributionForPhase1 / totalMonthlyIncomeWithExtra) * 100;
+
+            // --- FASE 2: Ahorro para el Terreno ---
+            const monthsForTerreno = 15; // 1 año y 3 meses
+            const terrenoMonthlySaving = terrenoPriceCOP / monthsForTerreno;
+            const percentageForTerreno = (terrenoMonthlySaving / totalMonthlyIncomeWithExtra) * 100;
+
+            // --- FASE 3: Capital para Emprendimientos ---
+            const totalBizCapital = gfBizCapital + myInitialBizCapital + myShoeBizCapital;
+            const monthsToClearBizCapital = (monthlyBizSavingTarget > 0) ? (totalBizCapital / monthlyBizSavingTarget) : Infinity;
+            const percentageForBizCapital = (monthlyBizSavingTarget / totalMonthlyIncomeWithExtra) * 100;
+
+            // --- Dinero Disponible Mensual General (después de básicos) ---
+            const totalBasicMonthlyExpenses = monthlyGasCost + monthlyRentCost + monthlyFoodCost + monthlyInternetCost + monthlyCredisamCost; // Updated here
+            
+            // This is the base money available AFTER covering basic living expenses and gas.
+            let moneyAvailableAfterBasicsAndGas = totalMonthlyIncomeWithExtra - totalBasicMonthlyExpenses;
+
+            // Calculate money left after all fixed contributions to goals
+            // This is how much discretionary income is left after saving for all phases and basic expenses
+            let moneyLeftAfterAllAllocations = moneyAvailableAfterBasicsAndGas;
+            if (remainingPhase1CostAfterSavings > 0) {
+                moneyLeftAfterAllAllocations -= calculatedMonthlyContributionForPhase1;
+            }
+            moneyLeftAfterAllAllocations -= terrenoMonthlySaving;
+            moneyLeftAfterAllAllocations -= monthlyBizSavingTarget;
+
+            // Ensure moneyLeftAfterAllAllocations doesn't go negative for display purposes if basic expenses + goals exceed income
+            if (moneyLeftAfterAllAllocations < 0) moneyLeftAfterAllAllocations = 0;
+
+
+            // 3. Generate HTML results
+            let resultsHtml = `<h2 class="subsection-title">Panorama General de Ingresos</h2>
+                <div class="result-item">
+                    <span class="result-label">Tu Ingreso Mensual:</span>
+                    <span class="result-value">${formatCurrency(myMonthlyIncome)}</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Ingreso Mensual de tu Novia:</span>
+                    <span class="result-value">${formatCurrency(gfMonthlyIncome)}</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Ingresos Extra ("Cositas que hago" / Mes):</span>
+                    <span class="result-value">${formatCurrency(extraIncome)}</span>
+                </div>
+                <div class="result-item font-bold">
+                    <span class="result-label">Total Ingresos Mensuales (combinados y extra):</span>
+                    <span class="result-value result-highlight">${formatCurrency(totalMonthlyIncomeWithExtra)}</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label font-bold">Tus Ahorros Actuales:</span>
+                    <span class="result-value font-bold result-highlight">${formatCurrency(currentSavings)}</span>
+                </div>
+                
+                <hr class="my-6 border-gray-300">
+
+                <h2 class="subsection-title">FASE 1: PRIORIDAD ABSOLUTA (Moto Novia, Tu Deuda y Carro)</h2>
+                <p class="phase-description">Esta fase es la más intensa. Usa tus ahorros actuales y el monto mensual que designes para cubrir estos gastos esenciales. ¡La **moto HORSE NO se vende**, es clave para tu transporte y evitar gastos extra!</p>
+                <div class="result-item">
+                    <span class="result-label">Costo Moto de tu Novia ($${gfMotoUSD} USD):</span>
+                    <span class="result-value">${formatCurrency(gfMotoCOP)}</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Tu Deuda Personal:</span>
+                    <span class="result-value">${formatCurrency(myDebt)}</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Costo Arreglos Esenciales Carro:</span>
+                    <span class="result-value">${formatCurrency(essentialCarRepairs)}</span>
+                </div>
+                <div class="result-item font-bold mt-2">
+                    <span class="result-label">Costo Total de la Fase 1:</span>
+                    <span class="result-value result-highlight">${formatCurrency(totalPhase1Cost)}</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Monto Restante para Fase 1 (después de ahorros):</span>
+                    <span class="result-value result-highlight">${formatCurrency(remainingPhase1CostAfterSavings)}</span>
+                </div>
+                <div class="result-item mt-2">
+                    <span class="result-label">Aportación Mensual a Fase 1:</span>
+                    <span class="result-value result-highlight">${formatCurrency(calculatedMonthlyContributionForPhase1)}</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Meses Estimados para Completar Fase 1:</span>
+                    <span class="result-value result-highlight">${isFinite(actualMonthsPhase1) ? Math.ceil(actualMonthsPhase1) + ' meses' : '¡Aportación insuficiente!'}</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Porcentaje de Ingreso Mensual (con extra) para Fase 1:</span>
+                    <span class="result-value result-highlight">${percentageForPhase1.toFixed(2)}%</span>
+                </div>
+                <p class="info-message mt-2">Este tiempo considera tus ahorros iniciales y la aportación mensual que te propusiste. ¡Cada extra que ganes y destines aquí cuenta!</p>
+
+                <hr class="my-6 border-gray-300">
+
+                <h2 class="subsection-title">FASE 2: Ahorro para el Terreno</h2>
+                <p class="phase-description">Esta fase inicia una vez que la Fase 1 esté cubierta. La meta es tener el terreno listo en 1 año y 3 meses (15 meses).</p>
+                <div class="result-item">
+                    <span class="result-label">Costo Terreno ($${terrenoPriceUSD} USD):</span>
+                    <span class="result-value">${formatCurrency(terrenoPriceCOP)}</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Ahorro Mensual Requerido para Terreno:</span>
+                    <span class="result-value result-highlight">${formatCurrency(terrenoMonthlySaving)}</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Porcentaje de Ingreso Mensual para Terreno:</span>
+                    <span class="result-value result-highlight">${percentageForTerreno.toFixed(2)}%</span>
+                </div>
+                <p class="info-message mt-2">Este monto es fijo para que logres tu meta del terreno en el plazo deseado, una vez que la Fase 1 esté completada.</p>
+
+                <hr class="my-6 border-gray-300">
+
+                <h2 class="subsection-title">FASE 3: Capital para Emprendimientos</h2>
+                <p class="phase-description">Aquí es donde sus negocios impulsarán sus metas más rápido. La inversión en ustedes mismos es clave para generar más ingresos a largo plazo.</p>
+                <div class="result-item">
+                    <span class="result-label">Capital Novia (Negocio):</span>
+                    <span class="result-value">${formatCurrency(gfBizCapital)}</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Tu Capital Inicial (Negocio):</span>
+                    <span class="result-value">${formatCurrency(myInitialBizCapital)}</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Tu Capital Negocio Zapatos:</span>
+                    <span class="result-value">${formatCurrency(myShoeBizCapital)}</span>
+                </div>
+                <div class="result-item font-bold mt-2">
+                    <span class="result-label text-lg">Total a Reunir para Emprendimientos:</span>
+                    <span class="result-value text-lg result-highlight">${formatCurrency(totalBizCapital)}</span>
+                </div>
+                <div class="result-item mt-2">
+                    <span class="result-label">Aportación Mensual a Emprendimientos:</span>
+                    <span class="result-value result-highlight">${formatCurrency(monthlyBizSavingTarget)}</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Meses Estimados para Reunir Capital Emprendimientos:</span>
+                    <span class="result-value result-highlight">${isFinite(monthsToClearBizCapital) ? Math.ceil(monthsToClearBizCapital) + ' meses' : '¡Aportación insuficiente!'}</span>
+                </div>
+                <p class="info-message mt-2">Este tiempo se calcula si destinas ${formatCurrency(monthlyBizSavingTarget)} cada mes después de cubrir las fases anteriores y tus gastos básicos.</p>
+
+                <hr class="my-6 border-gray-300">
+
+                <h2 class="subsection-title">Resumen de Flujo de Dinero Mensual</h2>
+                <p class="phase-description">Así es como se verían tus finanzas mensuales una vez que las prioridades de la Fase 1 estén cubiertas, y mientras ahorras para el terreno y los emprendimientos.</p>
+                <div class="result-item">
+                    <span class="result-label">Total Ingresos Mensuales (con extra):</span>
+                    <span class="result-value">${formatCurrency(totalMonthlyIncomeWithExtra)}</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">- Gasto Mensual Gasolina Moto:</span>
+                    <span class="result-value">${formatCurrency(monthlyGasCost)}</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">- Costo Mensual de Alquiler:</span>
+                    <span class="result-value">${formatCurrency(monthlyRentCost)}</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">- Costo Mensual de Comida/Mercado:</span>
+                    <span class="result-value">${formatCurrency(monthlyFoodCost)}</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">- Costo Mensual de Internet:</span>
+                    <span class="result-value">${formatCurrency(monthlyInternetCost)}</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">- Costo Mensual Credisam:</span>
+                    <span class="result-value">${formatCurrency(monthlyCredisamCost)}</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">- Ahorro Mensual para Terreno:</span>
+                    <span class="result-value">${formatCurrency(terrenoMonthlySaving)}</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">- Ahorro Mensual para Emprendimientos:</span>
+                    <span class="result-value">${formatCurrency(monthlyBizSavingTarget)}</span>
+                </div>
+                <div class="result-item font-bold mt-4">
+                    <span class="result-label text-lg">Dinero Disponible para Otros Gastos / Ahorro Extra:</span>
+                    <span class="result-value text-lg result-highlight">${formatCurrency(moneyLeftAfterAllAllocations)}</span>
+                </div>
+                <div class="note-block">
+                    <p><strong>Nota Importante:</strong> Este monto final es lo que te queda para cualquier otro gasto variable, entretenimiento, imprevistos o para acelerar aún más cualquiera de tus metas. Si el número es **negativo**, significa que tus gastos y metas actuales superan tus ingresos, y necesitarías ajustar tus aportaciones o buscar más ingresos adicionales.</p>
+                </div>
+            `;
+
+            document.getElementById('resultsOutput').innerHTML = resultsHtml;
+        }
+
+        // Run initial calculation on page load with default values
+        document.addEventListener('DOMContentLoaded', calculatePlan);
+    </script>
+</body>
+</html>
